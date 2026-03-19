@@ -1,0 +1,100 @@
+CREATE DATABASE IF NOT EXISTS `food_db` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE `food_db`;
+-- users
+CREATE TABLE IF NOT EXISTS `users` (
+  `id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  `name` VARCHAR(50) NOT NULL,
+  `email` VARCHAR(100) NOT NULL,
+  `number` VARCHAR(20) NOT NULL,
+  `password` VARCHAR(255) NOT NULL,
+  `address` VARCHAR(255) NOT NULL DEFAULT '',
+  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY `uq_users_email` (`email`),
+  UNIQUE KEY `uq_users_number` (`number`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- admin
+CREATE TABLE IF NOT EXISTS `admin` (
+  `id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  `name` VARCHAR(50) NOT NULL,
+  `password` VARCHAR(255) NOT NULL,
+  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY `uq_admin_name` (`name`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- products
+CREATE TABLE IF NOT EXISTS `products` (
+  `id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  `name` VARCHAR(100) NOT NULL,
+  `category` VARCHAR(80) NOT NULL,
+  `price` DECIMAL(10,2) NOT NULL DEFAULT 0.00,
+  `image` VARCHAR(255) NOT NULL,
+  `average_rating` DECIMAL(3,2) NOT NULL DEFAULT 0.00,
+  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY `uq_products_name` (`name`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- cart
+CREATE TABLE IF NOT EXISTS `cart` (
+  `id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  `user_id` INT UNSIGNED NOT NULL,
+  `pid` INT UNSIGNED NOT NULL,
+  `name` VARCHAR(100) NOT NULL,
+  `price` DECIMAL(10,2) NOT NULL DEFAULT 0.00,
+  `quantity` INT UNSIGNED NOT NULL DEFAULT 1,
+  `image` VARCHAR(255) NOT NULL,
+  `added_on` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY `uq_cart_user_product` (`user_id`,`pid`),
+  KEY `idx_cart_user` (`user_id`),
+  CONSTRAINT `fk_cart_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT `fk_cart_product` FOREIGN KEY (`pid`) REFERENCES `products` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- orders
+CREATE TABLE IF NOT EXISTS `orders` (
+  `id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  `user_id` INT UNSIGNED NULL,
+  `name` VARCHAR(50) NOT NULL,
+  `number` VARCHAR(20) NOT NULL,
+  `email` VARCHAR(100) NOT NULL,
+  `method` VARCHAR(50) NOT NULL,
+  `address` TEXT NOT NULL,
+  `total_products` TEXT NOT NULL,
+  `total_price` DECIMAL(12,2) NOT NULL DEFAULT 0.00,
+  `payment_status` ENUM('pending','completed') NOT NULL DEFAULT 'pending',
+  `placed_on` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  KEY `idx_orders_user` (`user_id`),
+  CONSTRAINT `fk_orders_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE SET NULL ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- messages
+CREATE TABLE IF NOT EXISTS `messages` (
+  `id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  `user_id` INT UNSIGNED NULL,
+  `name` VARCHAR(50) NOT NULL,
+  `email` VARCHAR(100) NOT NULL,
+  `number` VARCHAR(20) NOT NULL,
+  `message` TEXT NOT NULL,
+  `admin_reply` VARCHAR(1000) NULL DEFAULT NULL,
+  `reply_read` TINYINT(1) NOT NULL DEFAULT 0,
+  `replied_at` DATETIME NULL DEFAULT NULL,
+  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  KEY `idx_messages_user` (`user_id`),
+  CONSTRAINT `fk_messages_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE SET NULL ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- reviews
+CREATE TABLE IF NOT EXISTS `reviews` (
+  `id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  `user_id` INT UNSIGNED NOT NULL,
+  `product_id` INT UNSIGNED NOT NULL,
+  `review` TEXT NOT NULL,
+  `rating` TINYINT UNSIGNED NOT NULL DEFAULT 5,
+  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY `uq_review_user_product` (`user_id`,`product_id`),
+  KEY `idx_reviews_product` (`product_id`),
+  CONSTRAINT `fk_reviews_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT `fk_reviews_product` FOREIGN KEY (`product_id`) REFERENCES `products` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+INSERT INTO `admin` (`name`, `password`) VALUES ('admin','admin123');
